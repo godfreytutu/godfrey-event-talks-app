@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Awesome Tech Conference 2026</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            background: #f4f4f4;
+            color: #333;
+        }
+        header {
+            background: #333;
+            color: #fff;
+            padding: 1rem 0;
+            text-align: center;
+        }
+        header h1 {
+            margin: 0;
+        }
+        main {
+            padding: 20px;
+            max-width: 900px;
+            margin: auto;
+            background: #fff;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        .controls {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .controls input[type="text"] {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            width: 70%;
+            max-width: 300px;
+            margin-right: 10px;
+        }
+        .controls button {
+            padding: 10px 15px;
+            background: #007bff;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .controls button:hover {
+            background: #0056b3;
+        }
+        .schedule-item {
+            background: #e9e9e9;
+            margin-bottom: 15px;
+            padding: 15px;
+            border-radius: 8px;
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+        }
+        .schedule-item.talk {
+            border-left: 5px solid #28a745;
+        }
+        .schedule-item.lunch {
+            background: #ffc107;
+            border-left: 5px solid #dc3545;
+            color: #333;
+            font-weight: bold;
+            text-align: center;
+            justify-content: center;
+        }
+        .schedule-time {
+            flex: 0 0 120px;
+            font-weight: bold;
+            font-size: 1.1em;
+            color: #555;
+        }
+        .schedule-details {
+            flex-grow: 1;
+        }
+        .schedule-details h3 {
+            margin-top: 0;
+            color: #28a745;
+        }
+        .schedule-details p {
+            margin: 5px 0;
+        }
+        .speakers span {
+            font-style: italic;
+            color: #666;
+        }
+        .category-tags {
+            margin-top: 10px;
+        }
+        .category-tags span {
+            display: inline-block;
+            background: #007bff;
+            color: #fff;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            margin-right: 5px;
+            margin-bottom: 5px;
+        }
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #777;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Awesome Tech Conference 2026</h1>
+        <p>A full day of insightful technical talks.</p>
+    </header>
+    <main>
+        <section class="controls">
+            <input type="text" id="category-search" placeholder="Search by category (e.g., AI, Node.js)">
+            <button id="clear-search">Clear Search</button>
+        </section>
+        <section id="schedule">
+            <!-- Schedule will be rendered here by JavaScript -->
+        </section>
+    </main>
+    <footer>
+        <p>&copy; 2026 Awesome Tech Conference</p>
+    </footer>
+
+    <script>
+        const talksData = [
+            {
+                title: "Introduction to AI in Cloud",
+                speakers: ["Alice Smith"],
+                category: ["AI", "Cloud"],
+                description: "A foundational talk on how AI is integrated into modern cloud platforms.",
+            },
+            {
+                title: "Deep Dive into Machine Learning Models",
+                speakers: ["Bob Johnson", "Carol White"],
+                category: ["Machine Learning", "AI", "Data Science"],
+                description: "Exploring advanced machine learning models and their applications.",
+            },
+            {
+                title: "Web Development with Node.js and Express",
+                speakers: ["David Green"],
+                category: ["Web Development", "Node.js", "Backend"],
+                description: "Building scalable web applications using Node.js and Express framework.",
+            },
+            {
+                title: "Frontend Frameworks: React vs. Vue",
+                speakers: ["Eve Brown"],
+                category: ["Frontend", "JavaScript", "Web Development"],
+                description: "A comparative analysis of popular frontend frameworks, React and Vue.js.",
+            },
+            {
+                title: "DevOps Best Practices and CI/CD",
+                speakers: ["Frank Black", "Grace Lee"],
+                category: ["DevOps", "CI/CD", "Automation"],
+                description: "Implementing continuous integration and continuous deployment pipelines.",
+            },
+            {
+                title: "Cybersecurity Essentials for Developers",
+                speakers: ["Heidi Wong"],
+                category: ["Security", "Web Development"],
+                description: "Key cybersecurity concepts and practices for software developers.",
+            }
+        ];
+
+        const scheduleContainer = document.getElementById('schedule');
+        const categorySearchInput = document.getElementById('category-search');
+        const clearSearchButton = document.getElementById('clear-search');
+
+        function formatTime(date) {
+            const hours = date.getHours();
+            const minutes = date.getMinutes();
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            const formattedHours = hours % 12 === 0 ? 12 : hours % 12;
+            const formattedMinutes = minutes < 10 ? '0' + minutes : minutes;
+            return `${formattedHours}:${formattedMinutes} ${ampm}`;
+        }
+
+        function renderSchedule(filterCategory = '') {
+            scheduleContainer.innerHTML = ''; // Clear previous schedule
+
+            let currentDateTime = new Date('2026-07-18T10:00:00'); // Event starts at 10:00 AM
+
+            talksData.forEach((talk, index) => {
+                // Apply filter
+                const matchesFilter = filterCategory === '' ||
+                                      talk.category.some(cat => cat.toLowerCase().includes(filterCategory.toLowerCase()));
+
+                if (matchesFilter) {
+                    const talkDurationMinutes = 60; // Each talk is 1 hour
+                    const transitionMinutes = 10;
+
+                    const talkStartTime = new Date(currentDateTime);
+                    currentDateTime.setMinutes(currentDateTime.getMinutes() + talkDurationMinutes);
+                    const talkEndTime = new Date(currentDateTime);
+
+                    const talkElement = document.createElement('div');
+                    talkElement.classList.add('schedule-item', 'talk');
+                    talkElement.innerHTML = `
+                        <div class="schedule-time">${formatTime(talkStartTime)} - ${formatTime(talkEndTime)}</div>
+                        <div class="schedule-details">
+                            <h3>${talk.title}</h3>
+                            <p class="speakers">Speakers: <span>${talk.speakers.join(', ')}</span></p>
+                            <p>${talk.description}</p>
+                            <div class="category-tags">
+                                ${talk.category.map(cat => `<span>${cat}</span>`).join('')}
+                            </div>
+                        </div>
+                    `;
+                    scheduleContainer.appendChild(talkElement);
+                }
+
+
+                // Add transition time after each talk, except the last one
+                if (index < talksData.length - 1) {
+                    currentDateTime.setMinutes(currentDateTime.getMinutes() + 10); // 10 minute transition
+                }
+
+                // Insert lunch break after the 3rd talk
+                if (index === 2) {
+                    // Lunch is 1 hour (60 minutes)
+                    const lunchStartTime = new Date(currentDateTime);
+                    currentDateTime.setMinutes(currentDateTime.getMinutes() + 60);
+                    const lunchEndTime = new Date(currentDateTime);
+
+                    const lunchElement = document.createElement('div');
+                    lunchElement.classList.add('schedule-item', 'lunch');
+                    lunchElement.innerHTML = `
+                        <div class="schedule-time">${formatTime(lunchStartTime)} - ${formatTime(lunchEndTime)}</div>
+                        <div class="schedule-details">
+                            <h3>LUNCH BREAK</h3>
+                            <p>Enjoy your meal and network!</p>
+                        </div>
+                    `;
+                    scheduleContainer.appendChild(lunchElement);
+                }
+            });
+
+            if (scheduleContainer.innerHTML === '') {
+                scheduleContainer.innerHTML = '<p style="text-align: center;">No talks found matching your search criteria.</p>';
+            }
+        }
+
+        // Event Listeners
+        categorySearchInput.addEventListener('input', (event) => {
+            renderSchedule(event.target.value);
+        });
+
+        clearSearchButton.addEventListener('click', () => {
+            categorySearchInput.value = '';
+            renderSchedule();
+        });
+
+        // Initial render of the schedule
+        renderSchedule();
+    </script>
+</body>
+</html>
